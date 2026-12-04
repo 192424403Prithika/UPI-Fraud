@@ -46,6 +46,11 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (!res.ok) {
+    if (res.status === 405 && !RAW_API_URL && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+      throw new Error(
+        "Backend API URL is not configured (HTTP 405 from static host). Set VITE_API_URL to your Render backend URL in Vercel Settings -> Environment Variables and Redeploy."
+      );
+    }
     const errText = await res.text();
     let msg = `Request failed (${res.status})`;
     try {
