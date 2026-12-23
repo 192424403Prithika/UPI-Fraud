@@ -37,13 +37,17 @@ export function useLiveSocket({
       if (cancelled) return;
       setStatus(attempt === 0 ? "connecting" : "reconnecting");
 
+      const defaultRenderWs = "wss://upi-fraudwatch-api.onrender.com";
       const rawWsEnv = (import.meta.env.VITE_WS_URL || "").trim().replace(/\/+$/, "");
       const rawApiEnv = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+      const isVercel = window.location.hostname.endsWith(".vercel.app");
       const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
       const wsBase = rawWsEnv
         ? rawWsEnv
         : rawApiEnv
         ? rawApiEnv.replace(/^http(s?):\/\//, "ws$1://")
+        : isVercel
+        ? defaultRenderWs
         : `${proto}//${window.location.host}`;
       const url = `${wsBase}/ws/live?token=${encodeURIComponent(token)}`;
       ws = new WebSocket(url);

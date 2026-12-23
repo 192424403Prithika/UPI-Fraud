@@ -1,5 +1,9 @@
-const RAW_API_URL = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
-const API_BASE = RAW_API_URL ? `${RAW_API_URL}/api/v1` : "/api/v1";
+const DEFAULT_RENDER_API = "https://upi-fraudwatch-api.onrender.com";
+const RAW_ENV_API = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+const IS_VERCEL_HOST =
+  typeof window !== "undefined" && window.location.hostname.endsWith(".vercel.app");
+const RESOLVED_API_ORIGIN = RAW_ENV_API || (IS_VERCEL_HOST ? DEFAULT_RENDER_API : "");
+const API_BASE = RESOLVED_API_ORIGIN ? `${RESOLVED_API_ORIGIN}/api/v1` : "/api/v1";
 
 export function getStoredToken(): string | null {
   return localStorage.getItem("fw_access_token");
@@ -46,7 +50,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   if (!res.ok) {
-    if (res.status === 405 && !RAW_API_URL && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+    if (res.status === 405 && !RESOLVED_API_ORIGIN && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
       throw new Error(
         "Backend API URL is not configured (HTTP 405 from static host). Set VITE_API_URL to your Render backend URL in Vercel Settings -> Environment Variables and Redeploy."
       );

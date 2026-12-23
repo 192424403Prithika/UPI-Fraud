@@ -109,6 +109,15 @@ def create_app() -> FastAPI:
     app.include_router(simulator.router, prefix="/api/v1")
     app.include_router(ws.router)
 
+    @app.get("/", tags=["health"])
+    async def root() -> dict[str, str]:
+        return {
+            "status": "ok",
+            "app": settings.APP_NAME,
+            "docs": "/docs",
+            "health": "/health",
+        }
+
     @app.get("/health", tags=["health"])
     async def health() -> dict[str, str]:
         return {"status": "ok", "app": settings.APP_NAME}
